@@ -543,7 +543,7 @@ calc();
   fetch('https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/1?formato=json',ctl?{signal:ctl.signal}:{})
     .then(function(r){if(!r.ok)throw 0;return r.json()})
     .then(function(d){var v=parseFloat(d&&d[0]&&d[0].valor);if(!isFinite(v))return;
-      el.textContent='Selic meta '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'% a.a. (Banco Central, '+d[0].data+')';})
+      el.textContent='Selic meta '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'% a.a. (Banco Central, consulta em '+new Date().toLocaleDateString('pt-BR')+')';})
     .catch(function(){});
 })();
 </script>
