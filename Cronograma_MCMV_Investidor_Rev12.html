@@ -152,10 +152,11 @@ th,.chip{font-family:var(--font);font-weight:700;letter-spacing:.02em}
     <div class="grid">
       <div class="field"><label for="p-per">Periodicidade</label><select class="in" id="p-per"><option value="1">Semanal</option><option value="2">Quinzenal</option><option value="4">Mensal</option></select><span class="hint">Semanal: menor saldo parado no backtest</span></div>
       <div class="field"><label for="p-B">Cobertura extra (semanas)</label><input class="in" type="number" id="p-B" value="1" min="0" max="4" step="1"><span class="hint">Aporte cobre o período + esta folga</span></div>
-      <div class="field"><label for="p-col">Colchão mínimo (% do custo)</label><input class="in" type="number" id="p-col" value="4" min="0" max="15" step="0.5"><span class="hint">Maior compra única da base: 3,8% do custo</span></div>
+      <div class="field"><label for="p-col">Colchão mínimo (% do custo)</label><input class="in" type="number" id="p-col" value="3" min="0" max="15" step="0.5"><span class="hint">Rev12: 3% (backtest 2025–26) · maior compra única: 3,8%</span></div>
       <div class="field"><label for="p-C">Prazo do cinza – empreiteiro (meses)</label><input class="in" type="number" id="p-C" value="3" min="1" max="24" step="0.25"><span class="hint" id="p-C-hint"></span></div>
       <div class="field"><label for="p-A">Acabamento até casa pronta (meses)</label><input class="in" type="number" id="p-A" value="2" min="0.5" max="12" step="0.25"><span class="hint">Pronta aguardando elétrica, louças e acabamentos</span></div>
       <div class="field"><label for="p-T">Elétrica, louças e documentação (meses)</label><input class="in" type="number" id="p-T" value="1" min="0.25" max="12" step="0.25"><span class="hint" id="p-T-hint"></span></div>
+      <div class="field"><label for="p-K">Fator de prazo real</label><input class="in" type="number" id="p-K" value="1.07" min="0.8" max="1.6" step="0.01"><span class="hint">Obras de investidor 2025–26 levaram 7% mais que a regra (1 = regra IS)</span></div>
       <div class="field"><label for="p-fech">Gastos de fechamento</label><select class="in" id="p-fech"><option value="sep">Aporte final na liberação da documentação</option><option value="inc">Incluídos nos aportes semanais</option></select><span class="hint">Elétrica final, louças, ISS, averbação, CND, RCPM</span></div>
       <div class="field"><label for="p-arr">Arredondar aporte para cima (R$)</label><select class="in" id="p-arr"><option value="100">100</option><option value="500">500</option><option value="1000">1.000</option></select></div>
     </div>
@@ -327,7 +328,7 @@ function P(){
   const tot=val('ob-tot'); const obra = tot>0 ? tot : casas*area*rm2; const adm=casas*(val('ob-adm')||0); const T=obra+adm;
   return {nome:$('ob-nome').value.trim(), inv:$('ob-inv').value.trim(), ini:$('ob-ini').value||'2026-11-02', casas, area, rm2, obra, adm, T,
     per:parseInt($('p-per').value), B:Math.max(0,val('p-B')||0), col:(val('p-col')||0)/100, arr:parseInt($('p-arr').value),
-    Cw:Math.max(1,val('p-C')||3)*SEMMES, Aw:Math.max(.5,val('p-A')||2)*SEMMES, Tw:Math.max(.25,val('p-T')||1)*SEMMES, fech:$('p-fech').value};
+    Cw:Math.max(1,val('p-C')||3)*SEMMES*(val('p-K')||1), Aw:Math.max(.5,val('p-A')||2)*SEMMES*(val('p-K')||1), Tw:Math.max(.25,val('p-T')||1)*SEMMES*(val('p-K')||1), fech:$('p-fech').value};
 }
 
 // ── Simulação projetada ────────────────────────────────────────────────
@@ -537,7 +538,7 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   document.querySelectorAll('.panel').forEach(pn=>pn.classList.toggle('active',pn.id==='p-'+t.dataset.t));
 }));
 function printTab(t){ document.querySelectorAll('.panel').forEach(pn=>pn.classList.toggle('printme',pn.id==='p-'+t)); window.print(); }
-['ob-nome','ob-inv','ob-ini','ob-casas','ob-area','ob-rm2','ob-tot','ob-adm','p-fech','p-per','p-B','p-col','p-arr','p-A','p-T'].forEach(id=>$(id).addEventListener('input',calc));
+['ob-nome','ob-inv','ob-ini','ob-casas','ob-area','ob-rm2','ob-tot','ob-adm','p-fech','p-per','p-B','p-col','p-arr','p-A','p-T','p-K'].forEach(id=>$(id).addEventListener('input',calc));
 $('ob-casas').addEventListener('input',()=>{ delete $('p-C').dataset.manual; calc(); });
 $('p-C').addEventListener('input',()=>{ $('p-C').dataset.manual='1'; calc(); });
 ['q-data','q-gasto','q-saldo','q-aport'].forEach(id=>$(id).addEventListener('input',calcQ));
