@@ -139,6 +139,7 @@ th,.chip{font-family:var(--font);font-weight:700;letter-spacing:.02em}
   <div class="box noprint" id="rm2-box" hidden>
     <h2>R$/m² real · Mais Controle <span id="rm2-sub"></span></h2>
     <div style="display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 8px">
+      <label style="display:flex;gap:6px;align-items:center">Usar <select id="rm2-fonte" style="border:1px solid var(--borda);border-radius:5px;padding:3px 6px"><option value="real">R$/m² real (Mais Controle)</option><option value="fixo">Parâmetro antigo do HTML (R$ 1.865 · 7 obras 2025)</option></select></label>
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="rm2-incc" checked> Corrigir pelo INCC</label>
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="rm2-adm"> Taxa ADM dentro do R$/m² (zera a taxa por casa)</label>
       <button type="button" id="rm2-usar" style="border:1px solid var(--azul);background:#fff;color:var(--azul);border-radius:6px;padding:4px 10px;cursor:pointer">Usar o valor real</button>
@@ -564,12 +565,15 @@ calc();
 const RM2_URL='';   // endereço do App da Web do Apps Script (termina em /exec)
 (function(){
   var url=(new URLSearchParams(location.search).get('rm2url'))||RM2_URL; if(!url||!window.fetch) return;
-  var box=$('rm2-box'), inp=$('ob-rm2'), adm=$('ob-adm'), D=null, admAntes=null;
+  var box=$('rm2-box'), inp=$('ob-rm2'), adm=$('ob-adm'), D=null, admAntes=null, FIXO=inp.defaultValue, HINT0=$('rm2-hint').textContent;
+  var fonte=$('rm2-fonte'); try{ if(localStorage.getItem('rm2Fonte')==='fixo') fonte.value='fixo'; }catch(e){}
   inp.addEventListener('input',function(){ inp.dataset.manual='1'; });
   var brl=function(v){ return 'R$ '+Math.round(v).toLocaleString('pt-BR'); };
   function valor(){ var m=D.media, i=$('rm2-incc').checked, a=$('rm2-adm').checked; return a?(i?m.rm2Incc:m.rm2):(i?m.rm2SemAdmIncc:m.rm2SemAdm); }
   function aplicar(forcar){
-    if(!D) return; var a=$('rm2-adm').checked, i=$('rm2-incc').checked;
+    if(!D) return; var fx=fonte.value==='fixo'; $('rm2-incc').disabled=fx; $('rm2-adm').disabled=fx; $('rm2-usar').disabled=fx;
+    if(fx){ if(admAntes!==null){ adm.value=admAntes; admAntes=null; } inp.value=FIXO; delete inp.dataset.manual; $('rm2-hint').textContent=HINT0+' · parâmetro antigo'; calc(); return; }
+    var a=$('rm2-adm').checked, i=$('rm2-incc').checked;
     if(a){ if(admAntes===null) admAntes=adm.value; adm.value=0; } else if(admAntes!==null){ adm.value=admAntes; admAntes=null; }
     if(forcar||!inp.dataset.manual){ inp.value=Math.round(valor()); delete inp.dataset.manual; }
     $('rm2-hint').textContent='Real '+D.obras.length+' obra(s) finalizada(s): '+brl(valor())+'/m² '+(a?'com':'sem')+' taxa ADM'+(i?' + INCC':'')+' · '+D.obras.map(function(o){return o.nome}).join(', ');
@@ -584,6 +588,7 @@ const RM2_URL='';   // endereço do App da Web do Apps Script (termina em /exec)
     $('rm2-sub').textContent='· '+d.obras.length+' obra(s) mais recente(s) · atualizado em '+new Date(d.em).toLocaleDateString('pt-BR');
     $('rm2-nota').innerHTML='Custo = todos os lançamentos da obra no Mais Controle, menos a compra do lote/terreno. Entram só obras MCMV com status finalizada. INCC (FGV, BCB série '+(d.inccSerie||192)+') do mês seguinte ao último lançamento até '+(d.inccAte?d.inccAte.split('-').reverse().join('/'):'o último mês publicado')+'. Com a taxa ADM dentro do R$/m², a taxa por casa fica zerada para não contar duas vezes.';
     $('rm2-incc').onchange=function(){aplicar(false)}; $('rm2-adm').onchange=function(){aplicar(false)}; $('rm2-usar').onclick=function(){aplicar(true)};
+    fonte.onchange=function(){ try{ localStorage.setItem('rm2Fonte',fonte.value); }catch(e){} aplicar(true); };
     aplicar(false);
   }).catch(function(){});
 })();
