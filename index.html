@@ -563,7 +563,7 @@ calc();
 /* Rev12 · R$/m² real das últimas obras MCMV finalizadas no Mais Controle (Apps Script "Mais Controle → Medição do Cinza",
    função doGet publicada como App da Web). Custo = todos os lançamentos da obra, menos a compra do lote; média ponderada pela área.
    Preenche o R$/m² ao abrir (se você não digitou outro valor). Sem conexão, fica o valor fixo do HTML. */
-const RM2_URL='';   // endereço do App da Web do Apps Script (termina em /exec)
+const RM2_URL='https://script.google.com/macros/s/AKfycbyZptFJMPYxx-OMBpGLJgmEtOgKxrTGifyAGvGLSZ781a2ltVDjrY8wgbXoofHA5tpmug/exec';   // App da Web do Apps Script "Mais Controle → Medição do Cinza" (doGet)
 (function(){
   var url=(new URLSearchParams(location.search).get('rm2url'))||RM2_URL; if(!url||!window.fetch) return;
   var box=$('rm2-box'), inp=$('ob-rm2'), adm=$('ob-adm'), D=null, admAntes=null, FIXO=inp.defaultValue, HINT0=$('rm2-hint').textContent;
